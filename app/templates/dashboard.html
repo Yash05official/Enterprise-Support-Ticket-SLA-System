@@ -1,0 +1,66 @@
+
+{% extends "base.html" %}
+
+{% block title %}Opening Dashboard | SupportDesk{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-container">
+    <div class="ticket-detail-card" style="text-align:center; padding:60px 20px;">
+        <div class="logo-icon" style="margin:0 auto 20px;">S</div>
+        <h1>Loading Your Dashboard</h1>
+        <p id="dashboardLoadingMessage">
+            Verifying your account and preparing your workspace...
+        </p>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+
+    const token = localStorage.getItem("access_token");
+    const message = document.getElementById("dashboardLoadingMessage");
+
+    if (!token) {
+        window.location.replace("/login");
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/auth/me", {
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error("Your session is invalid or expired.");
+        }
+
+        const user = await response.json();
+
+        if (user.role === "Administrator") {
+            window.location.replace("/dashboard/admin");
+        }
+        else if (user.role === "Support Agent") {
+            window.location.replace("/dashboard/agent");
+        }
+        else if (user.role === "Employee") {
+            window.location.replace("/dashboard/employee");
+        }
+        else {
+            throw new Error("Unknown user role.");
+        }
+
+    } catch (error) {
+        localStorage.removeItem("access_token");
+        message.textContent = error.message;
+        setTimeout(() => {
+            window.location.replace("/login");
+        }, 1500);
+    }
+
+});
+</script>
+
+{% endblock %}

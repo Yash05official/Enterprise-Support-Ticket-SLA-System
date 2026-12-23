@@ -1,0 +1,145 @@
+
+{% extends "base.html" %}
+
+{% block title %}User Management | SupportDesk{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <div class="page-header">
+        <div>
+            <p class="section-label">ADMINISTRATION</p>
+            <h1>User Management</h1>
+            <p class="page-description">
+                Manage employees, support agents and administrator accounts.
+            </p>
+        </div>
+    </div>
+
+
+    <!-- Create User Form -->
+
+    <section class="ticket-detail-card">
+
+        <h2>Create New User</h2>
+
+        <form id="createUserForm">
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label for="userName">Full Name</label>
+
+                    <input
+                        type="text"
+                        id="userName"
+                        placeholder="Enter full name"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="userEmail">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="userEmail"
+                        placeholder="Enter email address"
+                        required
+                    >
+                </div>
+
+            </div>
+
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label for="userPassword">Password</label>
+
+                    <input
+                        type="password"
+                        id="userPassword"
+                        placeholder="Create a password"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="userRole">Select Role</label>
+
+                    <select id="userRole" required>
+
+                        <option value="">Select Role</option>
+                        <option value="Administrator">Administrator</option>
+                        <option value="Support Agent">Support Agent</option>
+                        <option value="Employee">Employee</option>
+
+                    </select>
+                </div>
+
+            </div>
+
+
+            <button type="submit" class="primary-btn">
+                + Create User
+            </button>
+
+            <p id="userMessage" class="form-message"></p>
+
+        </form>
+
+    </section>
+
+
+    <!-- Registered Users Table -->
+
+    <section class="recent-section">
+
+        <div class="section-heading">
+            <div>
+                <h2>Registered Users</h2>
+                <p>Manage all system accounts</p>
+            </div>
+
+            <span id="userCount" class="ticket-count">
+                0 Users
+            </span>
+        </div>
+
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>User ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Account Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="usersTable">
+
+                    <tr>
+                        <td colspan="6" class="empty-message">
+                            Loading users...
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

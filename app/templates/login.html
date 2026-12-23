@@ -1,0 +1,588 @@
+
+{% extends "base.html" %}
+
+{% block title %}Login | SupportDesk{% endblock %}
+
+{% block content %}
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f3f6fc;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 35px;
+}
+
+.login-wrapper {
+    width: 100%;
+    max-width: 1150px;
+    min-height: 680px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: white;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(20, 40, 80, 0.10);
+}
+
+/* LEFT BRANDING PANEL */
+
+.brand-panel {
+    background: linear-gradient(145deg, #102c58, #174d91);
+    padding: 65px 55px;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+}
+
+.brand-panel::before {
+    content: "";
+    position: absolute;
+    width: 350px;
+    height: 350px;
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 50%;
+    right: -130px;
+    top: 100px;
+}
+
+.brand-panel::after {
+    content: "";
+    position: absolute;
+    width: 250px;
+    height: 250px;
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 50%;
+    right: -80px;
+    top: 150px;
+}
+
+.brand-content,
+.brand-footer,
+.brand-logo {
+    position: relative;
+    z-index: 1;
+}
+
+.brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.logo-icon {
+    width: 46px;
+    height: 46px;
+    background: white;
+    color: #174d91;
+    border-radius: 13px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.brand-logo h2 {
+    font-size: 23px;
+    margin: 0;
+    letter-spacing: 0.3px;
+}
+
+.brand-content {
+    margin-top: 65px;
+}
+
+.brand-label {
+    color: #9ecaff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+}
+
+.brand-content h1 {
+    font-size: 39px;
+    line-height: 1.25;
+    margin: 0 0 22px;
+    max-width: 440px;
+}
+
+.brand-content p {
+    color: #d0e1f6;
+    font-size: 15px;
+    line-height: 1.8;
+    max-width: 400px;
+}
+
+.feature-list {
+    margin-top: 42px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.feature {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: #e8f2ff;
+    font-size: 14px;
+}
+
+.feature-icon {
+    width: 35px;
+    height: 35px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.12);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.brand-footer {
+    color: #a9c6e8;
+    font-size: 12px;
+    margin-top: 55px;
+}
+
+/* RIGHT LOGIN PANEL */
+
+.login-panel {
+    padding: 55px 60px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.login-heading {
+    margin-bottom: 32px;
+}
+
+.login-heading .welcome {
+    color: #2563b9;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 12px;
+}
+
+.login-heading h1 {
+    font-size: 31px;
+    color: #14233c;
+    margin: 0 0 10px;
+}
+
+.login-heading p {
+    color: #7a879a;
+    font-size: 14px;
+    margin: 0;
+}
+
+.form-group {
+    margin-bottom: 21px;
+}
+
+.form-group label {
+    display: block;
+    color: #293a53;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.form-group input {
+    width: 100%;
+    height: 49px;
+    padding: 0 15px;
+    border: 1px solid #dce4ef;
+    border-radius: 9px;
+    background: #fbfcfe;
+    font-size: 14px;
+    outline: none;
+    transition: 0.2s;
+}
+
+.form-group input:focus {
+    border-color: #3478d4;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(52,120,212,0.10);
+}
+
+.primary-btn {
+    width: 100%;
+    height: 50px;
+    border: none;
+    border-radius: 9px;
+    background: #2465b7;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.primary-btn:hover {
+    background: #174e95;
+    transform: translateY(-1px);
+}
+
+.form-message {
+    font-size: 13px;
+    margin-top: 12px;
+    color: #d14343;
+}
+
+/* DEMO ACCOUNTS */
+
+.demo-section {
+    margin-top: 32px;
+    padding-top: 25px;
+    border-top: 1px solid #e9eef5;
+}
+
+.demo-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.demo-heading h3 {
+    color: #1e304b;
+    font-size: 15px;
+    margin: 0;
+}
+
+.demo-heading span {
+    color: #3474bd;
+    background: #edf5ff;
+    border-radius: 20px;
+    padding: 5px 10px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.demo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.demo-account {
+    padding: 12px;
+    border: 1px solid #e5ebf3;
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+    text-align: left;
+    transition: 0.2s;
+}
+
+.demo-account:hover {
+    border-color: #4282cf;
+    background: #f5f9ff;
+    transform: translateY(-2px);
+}
+
+.demo-account strong {
+    display: block;
+    color: #263b58;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.demo-account small {
+    color: #8190a5;
+    font-size: 11px;
+}
+
+.demo-note {
+    margin-top: 13px;
+    color: #8b97a8;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.login-footer {
+    text-align: center;
+    color: #9aa5b4;
+    font-size: 11px;
+    margin-top: 25px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 850px) {
+    .login-page {
+        padding: 15px;
+    }
+
+    .login-wrapper {
+        grid-template-columns: 1fr;
+    }
+
+    .brand-panel {
+        padding: 35px;
+        min-height: 350px;
+    }
+
+    .brand-content {
+        margin-top: 40px;
+    }
+
+    .brand-content h1 {
+        font-size: 30px;
+    }
+
+    .brand-footer {
+        margin-top: 30px;
+    }
+
+    .login-panel {
+        padding: 40px 30px;
+    }
+}
+
+@media (max-width: 450px) {
+    .demo-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .login-panel {
+        padding: 30px 20px;
+    }
+}
+</style>
+
+<div class="login-page">
+
+    <div class="login-wrapper">
+
+        <!-- LEFT BRANDING -->
+
+        <section class="brand-panel">
+
+            <div class="brand-logo">
+                <div class="logo-icon">S</div>
+                <h2>SupportDesk</h2>
+            </div>
+
+            <div class="brand-content">
+
+                <div class="brand-label">
+                    ENTERPRISE SUPPORT PLATFORM
+                </div>
+
+                <h1>Smart Support.<br>Better Workflows.</h1>
+
+                <p>
+                    Manage support requests, track service-level
+                    agreements, and resolve issues efficiently
+                    through one centralized platform.
+                </p>
+
+                <div class="feature-list">
+
+                    <div class="feature">
+                        <div class="feature-icon">✓</div>
+                        Role-based access management
+                    </div>
+
+                    <div class="feature">
+                        <div class="feature-icon">◷</div>
+                        SLA monitoring and tracking
+                    </div>
+
+                    <div class="feature">
+                        <div class="feature-icon">↗</div>
+                        Real-time ticket management
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="brand-footer">
+                Enterprise Support Ticket & SLA Tracking System
+            </div>
+
+        </section>
+
+
+        <!-- RIGHT LOGIN -->
+
+        <section class="login-panel">
+
+            <div class="login-heading">
+
+                <div class="welcome">WELCOME BACK</div>
+
+                <h1>Sign in to your account</h1>
+
+                <p>
+                    Enter your credentials to access your workspace.
+                </p>
+
+            </div>
+
+
+            <!-- KEEPING ORIGINAL FORM IDs -->
+
+            <form id="loginForm">
+
+                <div class="form-group">
+
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="name@company.com"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="password">Password</label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        required
+                    >
+
+                </div>
+
+
+                <button type="submit" class="primary-btn">
+                    Sign In to SupportDesk →
+                </button>
+
+                <p id="loginMessage" class="form-message"></p>
+
+            </form>
+
+
+            <!-- DEMO USERS -->
+
+            <div class="demo-section">
+
+                <div class="demo-heading">
+                    <h3>Demo Accounts</h3>
+                    <span>QUICK ACCESS</span>
+                </div>
+
+                <div class="demo-grid">
+
+                    <button
+                        type="button"
+                        class="demo-account"
+                        data-email="admin@supportdesk.com"
+                        data-password="Admin@123"
+                    >
+                        <strong>Administrator</strong>
+                        <small>System management</small>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="demo-account"
+                        data-email="agent1@supportdesk.com"
+                        data-password="Agent@123"
+                    >
+                        <strong>Rahul Sharma</strong>
+                        <small>Support Agent</small>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="demo-account"
+                        data-email="agent2@supportdesk.com"
+                        data-password="Agent@123"
+                    >
+                        <strong>Priya Patil</strong>
+                        <small>Support Agent</small>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="demo-account"
+                        data-email="employee1@supportdesk.com"
+                        data-password="Employee@123"
+                    >
+                        <strong>Amit Verma</strong>
+                        <small>Employee</small>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="demo-account"
+                        data-email="employee2@supportdesk.com"
+                        data-password="Employee@123"
+                    >
+                        <strong>Sneha Kulkarni</strong>
+                        <small>Employee</small>
+                    </button>
+
+                </div>
+
+                <div class="demo-note">
+                    Select a demo account to automatically fill
+                    its login credentials.
+                </div>
+
+            </div>
+
+            <div class="login-footer">
+                © 2026 SupportDesk. All rights reserved.
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+
+<!-- DEMO ACCOUNT AUTO-FILL -->
+
+<script>
+document.querySelectorAll(".demo-account").forEach(button => {
+
+    button.addEventListener("click", function () {
+
+        document.getElementById("email").value =
+            this.dataset.email;
+
+        document.getElementById("password").value =
+            this.dataset.password;
+
+        document.getElementById("loginMessage").textContent = "";
+
+    });
+
+});
+</script>
+
+{% endblock %}

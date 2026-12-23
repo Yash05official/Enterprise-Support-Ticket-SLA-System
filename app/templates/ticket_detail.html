@@ -1,0 +1,303 @@
+
+{% extends "base.html" %}
+
+{% block title %}Ticket Details | SupportDesk{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <div class="page-header">
+        <div>
+            <p class="section-label">SUPPORT MANAGEMENT</p>
+            <h1>Ticket Details</h1>
+            <p>Manage ticket progress and communicate with employees.</p>
+        </div>
+        <a href="/tickets" class="secondary-btn">Back to Tickets</a>
+    </div>
+
+    <section class="ticket-detail-card">
+        <h2 id="ticketTitle">Loading ticket...</h2>
+        <p id="ticketNumber"></p>
+        <p id="ticketDescription"></p>
+
+        <div class="detail-grid">
+            <div class="detail-item">
+                <span>Category</span>
+                <strong id="ticketCategory">-</strong>
+            </div>
+            <div class="detail-item">
+                <span>Priority</span>
+                <strong id="ticketPriority">-</strong>
+            </div>
+            <div class="detail-item">
+                <span>Status</span>
+                <strong id="ticketStatus">-</strong>
+            </div>
+            <div class="detail-item">
+                <span>Assigned Agent ID</span>
+                <strong id="ticketAgent">-</strong>
+            </div>
+            <div class="detail-item">
+                <span>SLA Deadline</span>
+                <strong id="ticketDeadline">-</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="ticket-detail-card">
+        <h2>Update Ticket Status</h2>
+
+        <div class="form-group">
+            <label for="newStatus">Select New Status</label>
+            <select id="newStatus">
+                <option value="">Select Status</option>
+            </select>
+        </div>
+
+        <button type="button" class="primary-btn" id="updateStatusBtn">
+            Update Status
+        </button>
+
+        <p id="statusMessage"></p>
+    </section>
+
+    <section class="ticket-detail-card">
+        <h2>Comments and Updates</h2>
+
+        <div id="commentsList">
+            Loading comments...
+        </div>
+
+        <form id="commentForm">
+            <div class="form-group">
+                <label for="commentText">Write an update</label>
+                <textarea
+                    id="commentText"
+                    rows="4"
+                    placeholder="Describe the work completed or the issue..."
+                    required></textarea>
+            </div>
+
+            <button type="submit" class="primary-btn">
+                Add Comment
+            </button>
+
+            <p id="commentMessage"></p>
+        </form>
+    </section>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+
+    const ticketId = {{ ticket_id }};
+    const token = localStorage.getItem("access_token");
+
+    const headers = {
+        "Authorization": "Bearer " + token,
+        "Content-Type": "application/json"
+    };
+
+    const statusSelect = document.getElementById("newStatus");
+    const statusMessage = document.getElementById("statusMessage");
+    const commentMessage = document.getElementById("commentMessage");
+    const commentsList = document.getElementById("commentsList");
+
+    let currentUser = null;
+    let ticket = null;
+
+    if (!token) {
+        location.href = "/login";
+        return;
+    }
+
+    async function api(url, options = {}) {
+        const response = await fetch(url, {
+            ...options,
+            headers: { ...headers, ...(options.headers || {}) }
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (response.status === 401) {
+            localStorage.removeItem("access_token");
+            location.href = "/login";
+            throw new Error("Session expired. Please login again.");
+        }
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Something went wrong");
+        }
+
+        return data;
+    }
+
+    function showMessage(element, message, success) {
+        element.textContent = message;
+        element.style.color = success ? "green" : "red";
+    }
+
+    async function loadTicket() {
+        currentUser = await api("/api/auth/me");
+        ticket = await api("/api/tickets/" + ticketId);
+
+        document.getElementById("ticketTitle").textContent = ticket.title;
+        document.getElementById("ticketNumber").textContent = ticket.ticket_number;
+        document.getElementById("ticketDescription").textContent = ticket.description;
+        document.getElementById("ticketCategory").textContent = ticket.category;
+        document.getElementById("ticketPriority").textContent = ticket.priority;
+        document.getElementById("ticketStatus").textContent = ticket.status;
+        document.getElementById("ticketAgent").textContent =
+            ticket.assignee_id || "Not assigned";
+        document.getElementById("ticketDeadline").textContent =
+            new Date(ticket.due_at).toLocaleString();
+
+        loadStatusOptions();
+    }
+
+    function loadStatusOptions() {
+        statusSelect.innerHTML = '<option value="">Select Status</option>';
+
+        let options = [];
+
+        if (currentUser.role === "Support Agent") {
+            if (ticket.status === "Assigned" || ticket.status === "Reopened") {
+                options = ["In Progress"];
+            } else if (ticket.status === "In Progress") {
+                options = ["Resolved"];
+            }
+        }
+
+        if (currentUser.role === "Employee") {
+            if (ticket.status === "Resolved" || ticket.status === "Closed") {
+                options = ["Reopened"];
+            }
+        }
+
+        if (currentUser.role === "Administrator") {
+            const transitions = {
+                "Open": ["Assigned"],
+                "Assigned": ["In Progress"],
+                "In Progress": ["Resolved"],
+                "Resolved": ["Closed", "Reopened"],
+                "Closed": ["Reopened"],
+                "Reopened": ["Assigned", "In Progress"]
+            };
+            options = transitions[ticket.status] || [];
+        }
+
+        options.forEach(status => {
+            const option = document.createElement("option");
+            option.value = status;
+            option.textContent = status;
+            statusSelect.appendChild(option);
+        });
+
+        if (options.length === 0) {
+            statusSelect.disabled = true;
+            document.getElementById("updateStatusBtn").disabled = true;
+            showMessage(statusMessage, "No status update is available for your role at this stage.", false);
+        } else {
+            statusSelect.disabled = false;
+            document.getElementById("updateStatusBtn").disabled = false;
+        }
+    }
+
+    document.getElementById("updateStatusBtn").addEventListener("click", async function () {
+        const newStatus = statusSelect.value;
+
+        if (!newStatus) {
+            showMessage(statusMessage, "Please select a new status.", false);
+            return;
+        }
+
+        try {
+            await api("/api/tickets/" + ticketId + "/status", {
+                method: "PATCH",
+                body: JSON.stringify({ status: newStatus })
+            });
+
+            showMessage(statusMessage, "Status updated successfully!", true);
+
+            await loadTicket();
+
+        } catch (error) {
+            showMessage(statusMessage, error.message, false);
+        }
+    });
+
+    async function loadComments() {
+        try {
+            const comments = await api(
+                "/api/tickets/" + ticketId + "/comments"
+            );
+
+            commentsList.innerHTML = "";
+
+            if (!comments.length) {
+                commentsList.textContent = "No comments yet.";
+                return;
+            }
+
+            comments.forEach(comment => {
+                const card = document.createElement("div");
+                card.className = "ticket-detail-card";
+
+                const author = document.createElement("strong");
+                author.textContent = comment.author_name || "User";
+
+                const body = document.createElement("p");
+                body.textContent = comment.body;
+
+                const date = document.createElement("small");
+                date.textContent = new Date(comment.created_at).toLocaleString();
+
+                card.append(author, body, date);
+                commentsList.appendChild(card);
+            });
+
+        } catch (error) {
+            commentsList.textContent = error.message;
+        }
+    }
+
+    document.getElementById("commentForm").addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const text = document.getElementById("commentText").value.trim();
+
+        if (!text) {
+            showMessage(commentMessage, "Please enter a comment.", false);
+            return;
+        }
+
+        try {
+            await api("/api/tickets/" + ticketId + "/comments", {
+                method: "POST",
+                body: JSON.stringify({ body: text })
+            });
+
+            document.getElementById("commentText").value = "";
+
+            showMessage(commentMessage, "Comment added successfully!", true);
+
+            await loadComments();
+
+        } catch (error) {
+            showMessage(commentMessage, error.message, false);
+        }
+    });
+
+    try {
+        await loadTicket();
+        await loadComments();
+    } catch (error) {
+        document.getElementById("ticketTitle").textContent = error.message;
+    }
+
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,110 @@
+
+{% extends "base.html" %}
+
+{% block title %}Create Ticket | SupportDesk{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <div class="page-header">
+        <div>
+            <p class="section-label">SUPPORT REQUEST</p>
+            <h1>Create New Ticket</h1>
+            <p class="page-description">
+                Submit your issue and our support team will assist you.
+            </p>
+        </div>
+
+        <a href="/tickets" class="secondary-btn">
+            Back to Tickets
+        </a>
+    </div>
+
+
+    <div class="ticket-form-container">
+
+        <form id="createTicketForm">
+
+            <div class="form-group">
+                <label for="title">Ticket Title</label>
+
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    placeholder="Enter a short title for your issue"
+                    maxlength="200"
+                    required
+                >
+            </div>
+
+
+            <div class="form-group">
+                <label for="description">Issue Description</label>
+
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="6"
+                    placeholder="Describe your issue in detail..."
+                    required
+                ></textarea>
+            </div>
+
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label for="category">Ticket Category</label>
+
+                    <select id="category" name="category" required>
+
+                        <option value="">Select Category</option>
+                        <option value="Hardware">Hardware</option>
+                        <option value="Software">Software</option>
+                        <option value="Network">Network</option>
+                        <option value="Account Access">Account Access</option>
+                        <option value="Other">Other</option>
+
+                    </select>
+                </div>
+
+
+                <div class="form-group">
+                    <label for="priority">Ticket Priority</label>
+
+                    <select id="priority" name="priority" required>
+
+                        <option value="">Select Priority</option>
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                        <option value="Critical">Critical</option>
+
+                    </select>
+                </div>
+
+            </div>
+
+
+            <div class="form-note">
+                <strong>SLA Information</strong>
+                <p>Critical: 4 hours | High: 24 hours</p>
+                <p>Medium: 48 hours | Low: 72 hours</p>
+            </div>
+
+
+            <button type="submit" class="primary-btn">
+                Submit Ticket
+            </button>
+
+            <p id="ticketMessage" class="form-message"></p>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

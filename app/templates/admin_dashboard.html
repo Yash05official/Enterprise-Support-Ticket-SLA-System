@@ -1,0 +1,169 @@
+
+{% extends "base.html" %}
+
+{% block title %}Administrator Dashboard | SupportDesk{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <div class="page-header">
+        <div>
+            <p class="section-label">ADMINISTRATOR WORKSPACE</p>
+            <h1>Administrator Dashboard</h1>
+            <p class="page-description">
+                Manage support operations, users, tickets and SLA performance.
+            </p>
+            <p id="userGreeting" class="page-description"></p>
+        </div>
+
+        <a href="/users" class="primary-btn">Manage Users</a>
+    </div>
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-icon blue">T</div>
+            <p>Total Tickets</p>
+            <h2 id="totalTickets">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon orange">O</div>
+            <p>Open Tickets</p>
+            <h2 id="openTickets">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon purple">P</div>
+            <p>In Progress</p>
+            <h2 id="inProgressTickets">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon green">R</div>
+            <p>Resolved Tickets</p>
+            <h2 id="resolvedTickets">0</h2>
+        </div>
+
+    </section>
+
+    <section class="sla-section">
+
+        <h2>SLA Performance Monitoring</h2>
+
+        <div class="sla-grid">
+
+            <div class="sla-card due-soon">
+                <p>Due Soon</p>
+                <h2 id="dueSoonTickets">0</h2>
+                <span>Tickets approaching their SLA deadline</span>
+            </div>
+
+            <div class="sla-card overdue">
+                <p>Overdue</p>
+                <h2 id="overdueTickets">0</h2>
+                <span>Tickets exceeding their SLA deadline</span>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="recent-section">
+
+        <div class="section-heading">
+            <div>
+                <h2>Ticket Management</h2>
+                <p>Monitor tickets across the organization.</p>
+            </div>
+
+            <a href="/tickets" class="text-link">View All Tickets →</a>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ticket ID</th>
+                        <th>Title</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Created At</th>
+                    </tr>
+                </thead>
+
+                <tbody id="recentTicketsTable">
+                    <tr>
+                        <td colspan="5" class="empty-message">
+                            Loading tickets...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <section class="recent-section">
+
+        <div class="section-heading">
+            <div>
+                <h2>Administration</h2>
+                <p>Manage users and support resources.</p>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon blue">U</div>
+                <p>User Management</p>
+                <h3>Manage Accounts</h3>
+                <a href="/users" class="text-link">Open User Management →</a>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon purple">T</div>
+                <p>Ticket Management</p>
+                <h3>All Tickets</h3>
+                <a href="/tickets" class="text-link">Open Ticket Management →</a>
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+    const token = localStorage.getItem("access_token");
+
+    try {
+        if (!token) throw new Error("Login required");
+
+        const response = await fetch("/api/auth/me", {
+            headers: { Authorization: `Bearer ${token}` }
+        });
+
+        if (!response.ok) throw new Error("Session expired");
+
+        const user = await response.json();
+
+        if (user.role !== "Administrator") {
+            window.location.replace("/dashboard");
+            return;
+        }
+
+        document.getElementById("userGreeting").textContent =
+            `Welcome back, ${user.name}`;
+
+    } catch (error) {
+        localStorage.removeItem("access_token");
+        window.location.replace("/login");
+    }
+});
+</script>
+
+{% endblock %}

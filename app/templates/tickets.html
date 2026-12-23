@@ -1,0 +1,182 @@
+
+{% extends "base.html" %}
+
+{% block title %}Ticket Management | SupportDesk{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="page-header">
+        <div>
+            <p class="section-label">SUPPORT MANAGEMENT</p>
+            <h1>Ticket Management</h1>
+            <p class="page-description" id="roleMessage">Loading tickets...</p>
+        </div>
+        <a href="/create-ticket" class="primary-btn" id="createTicketBtn">+ Create Ticket</a>
+    </div>
+
+    <section class="recent-section">
+        <div class="section-heading">
+            <h2>Ticket Records</h2>
+            <span id="ticketCount">0 Tickets</span>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ticket ID</th>
+                        <th>Subject</th>
+                        <th>Category</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Assigned Agent</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="ticketsTable">
+                    <tr><td colspan="7">Loading tickets...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p id="ticketMessage" style="margin-top:15px;"></p>
+    </section>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+    const token = localStorage.getItem("access_token");
+    const table = document.getElementById("ticketsTable");
+    const message = document.getElementById("ticketMessage");
+    const roleMessage = document.getElementById("roleMessage");
+    const createBtn = document.getElementById("createTicketBtn");
+
+    if (!token) {
+        location.replace("/login");
+        return;
+    }
+
+    const headers = {
+        "Authorization": "Bearer " + token,
+        "Content-Type": "application/json"
+    };
+
+    async function api(url, options = {}) {
+        const response = await fetch(url, {
+            ...options,
+            headers: { ...headers, ...(options.headers || {}) }
+        });
+
+        if (response.status === 401) {
+            localStorage.removeItem("access_token");
+            location.replace("/login");
+            throw new Error("Session expired. Please log in again.");
+        }
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Request failed");
+        }
+        return data;
+    }
+
+    try {
+        const user = await api("/api/auth/me");
+        const isAdmin = user.role === "Administrator";
+
+        roleMessage.textContent =
+            user.role === "Administrator" ? "Administrator: manage and assign all tickets." :
+            user.role === "Support Agent" ? "Support Agent: view and manage your assigned tickets." :
+            "Employee: view and track your submitted tickets.";
+
+        if (user.role === "Support Agent") createBtn.style.display = "none";
+
+        let agents = [];
+        if (isAdmin) {
+            agents = await api("/api/users/");
+            agents = agents.filter(a =>
+                a.role === "Support Agent" && a.is_active
+            );
+        }
+
+        const tickets = await api("/api/tickets/");
+        document.getElementById("ticketCount").textContent =
+            tickets.length + " Tickets";
+
+        if (!tickets.length) {
+            table.innerHTML = '<tr><td colspan="7">No tickets found.</td></tr>';
+            return;
+        }
+
+        table.innerHTML = "";
+
+        tickets.forEach(ticket => {
+            const row = document.createElement("tr");
+
+            const agent = agents.find(a => a.id === ticket.assignee_id);
+            const agentName = agent ? agent.name : (ticket.assignee_id ? "Assigned" : "Not assigned");
+
+            let actionHTML = `<a href="/ticket/${ticket.id}">View</a>`;
+
+            if (isAdmin) {
+                const options = agents.map(a =>
+                    `<option value="${a.id}" ${a.id === ticket.assignee_id ? "selected" : ""}>${a.name}</option>`
+                ).join("");
+
+                actionHTML = `
+                    <select id="agent-${ticket.id}">
+                        <option value="">Select Agent</option>
+                        ${options}
+                    </select>
+                    <button type="button" class="primary-btn"
+                        style="width:auto;padding:8px 12px;margin-top:6px;"
+                        onclick="assignTicket(${ticket.id})">Assign</button>
+                    <br><a href="/ticket/${ticket.id}">View Details</a>
+                `;
+            }
+
+            row.innerHTML = `
+                <td>${ticket.ticket_number}</td>
+                <td>${ticket.title}</td>
+                <td>${ticket.category}</td>
+                <td>${ticket.priority}</td>
+                <td>${ticket.status}</td>
+                <td>${isAdmin ? agentName : (ticket.assignee_id ? "Assigned to you / agent" : "Not assigned")}</td>
+                <td>${actionHTML}</td>
+            `;
+            table.appendChild(row);
+        });
+
+        window.assignTicket = async function(ticketId) {
+            const select = document.getElementById("agent-" + ticketId);
+            const agentId = Number(select.value);
+
+            if (!agentId) {
+                message.textContent = "Please select a support agent first.";
+                message.style.color = "red";
+                return;
+            }
+
+            try {
+                await api(`/api/tickets/${ticketId}/assign`, {
+                    method: "POST",
+                    body: JSON.stringify({ agent_id: agentId })
+                });
+
+                message.textContent = "Ticket assigned successfully!";
+                message.style.color = "green";
+                setTimeout(() => location.reload(), 700);
+
+            } catch (error) {
+                message.textContent = error.message;
+                message.style.color = "red";
+            }
+        };
+
+    } catch (error) {
+        table.innerHTML = `<tr><td colspan="7">${error.message}</td></tr>`;
+        message.textContent = error.message;
+    }
+});
+</script>
+{% endblock %}
